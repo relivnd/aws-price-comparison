@@ -24,7 +24,11 @@ export default function App() {
             }
           />
         ))}
-        <Route path="*" element={<Navigate to={comparisons[0].path} replace />} />
+        <Route path="*" element={
+          comparisons.length > 0
+            ? <Navigate to={comparisons[0].path} replace />
+            : <div className="flex items-center justify-center h-64"><div className="text-gray-400">No comparisons available.</div></div>
+        } />
       </Route>
     </Routes>
   )

@@ -12,11 +12,11 @@ import {
 } from 'recharts'
 
 const HOURS_PER_MONTH = 730
-const SECONDS_PER_MONTH = 86400 * 30
+const SECONDS_PER_MONTH = HOURS_PER_MONTH * 3600
 
 function calcALB(tps: number, payloadKb: number): number {
-  const payloadGbPerSec = (tps * payloadKb) / 1048576
-  const lcu = Math.max(tps / 1000, payloadGbPerSec)
+  const payloadGbPerHour = (tps * payloadKb * 3600) / (1024 * 1024)
+  const lcu = Math.max(tps / 1000, payloadGbPerHour)
   return HOURS_PER_MONTH * (0.0225 + 0.008 * lcu)
 }
 
