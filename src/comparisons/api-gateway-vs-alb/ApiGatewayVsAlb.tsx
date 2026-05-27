@@ -31,7 +31,7 @@ function calcHttpApi(tps: number): number {
 }
 
 function findCrossover(payloadKb: number, calcApiGw: (tps: number) => number): number | null {
-  for (let tps = 1; tps <= 10000; tps++) {
+  for (let tps = 1; tps <= 1000; tps++) {
     if (calcALB(tps, payloadKb) <= calcApiGw(tps)) {
       return tps
     }
@@ -39,9 +39,16 @@ function findCrossover(payloadKb: number, calcApiGw: (tps: number) => number): n
   return null
 }
 
+const PAYLOAD_PRESETS = [
+  { label: 'Normal Request', kb: 1 },
+  { label: 'Picture', kb: 500 },
+  { label: 'Large Document', kb: 5000 },
+] as const
+
 export default function ApiGatewayVsAlb() {
   const [tps, setTps] = useState(100)
-  const [payloadKb, setPayloadKb] = useState(1)
+  const [selectedPreset, setSelectedPreset] = useState(0)
+  const payloadKb = PAYLOAD_PRESETS[selectedPreset].kb
 
   const chartData = useMemo(() => {
     const points: Array<{ tps: number; ALB: number; 'REST API': number; 'HTTP API': number }> = []
@@ -92,33 +99,40 @@ export default function ApiGatewayVsAlb() {
           <input
             type="range"
             min={1}
-            max={10000}
+            max={1000}
             value={tps}
             onChange={(e) => setTps(Number(e.target.value))}
             className="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-600"
           />
           <div className="flex justify-between text-xs text-gray-400 mt-1">
             <span>1</span>
-            <span>10,000</span>
+            <span>1,000</span>
           </div>
         </div>
         <div>
           <label className="block text-sm font-medium mb-2">
             Payload Size:{' '}
-            <span className="text-blue-600 dark:text-blue-400 font-bold">{payloadKb} KB</span>
+            <span className="text-blue-600 dark:text-blue-400 font-bold">
+              {PAYLOAD_PRESETS[selectedPreset].label} ({payloadKb >= 1000 ? `${(payloadKb / 1000).toFixed(0)} MB` : `${payloadKb} KB`})
+            </span>
           </label>
-          <input
-            type="range"
-            min={0.1}
-            max={100}
-            step={0.1}
-            value={payloadKb}
-            onChange={(e) => setPayloadKb(Number(e.target.value))}
-            className="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-600"
-          />
-          <div className="flex justify-between text-xs text-gray-400 mt-1">
-            <span>0.1 KB</span>
-            <span>100 KB</span>
+          <div className="flex gap-2">
+            {PAYLOAD_PRESETS.map((preset, idx) => (
+              <button
+                key={preset.label}
+                onClick={() => setSelectedPreset(idx)}
+                className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
+                  selectedPreset === idx
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:border-blue-400'
+                }`}
+              >
+                <div>{preset.label}</div>
+                <div className="text-xs opacity-75 mt-0.5">
+                  {preset.kb >= 1000 ? `${(preset.kb / 1000).toFixed(0)} MB` : `${preset.kb} KB`}
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       </div>
